@@ -1,0 +1,44 @@
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: jsp-tabpfn-cookbook
+  annotations:
+    scenarios.ai.sap.com/name: "JSP TabPFN Cookbook"
+    scenarios.ai.sap.com/description: "Fit once and run scheduling control steps in one process"
+    executables.ai.sap.com/name: "TabPFN cached control loop"
+    executables.ai.sap.com/description: "Small CPU integration test of pooled regression and fit_with_cache"
+    artifacts.ai.sap.com/input.kind: "dataset"
+    artifacts.ai.sap.com/result.kind: "resultset"
+  labels:
+    scenarios.ai.sap.com/id: "jsp-tabpfn-cookbook"
+    ai.sap.com/version: "1.0"
+spec:
+  entrypoint: run
+  templates:
+    - name: run
+      inputs:
+        artifacts:
+          - name: input
+            path: /workspace/input
+      outputs:
+        artifacts:
+          - name: result
+            globalName: result
+            path: /workspace/output
+            archive:
+              none: {}
+      container:
+        image: docker.io/python:3.11-slim
+        command: ["/bin/sh", "-c"]
+        args:
+          - >-
+            pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu &&
+            pip install --no-cache-dir tabpfn==10.3.0 pandas numpy requests python-dotenv &&
+            python /workspace/input/worker.py
+        env:
+          - name: CONTEXT_TRANSITIONS
+            value: "32"
+          - name: STEPS
+            value: "2"
+          - name: OMP_NUM_THREADS
+            value: "4"
