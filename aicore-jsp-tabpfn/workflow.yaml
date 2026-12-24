@@ -24,7 +24,7 @@ spec:
         artifacts:
           - name: result
             globalName: result
-            path: /workspace/output
+            path: /tmp/jsp-output
             archive:
               none: {}
       container:
@@ -32,9 +32,11 @@ spec:
         command: ["/bin/sh", "-c"]
         args:
           - >-
-            pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu &&
-            pip install --no-cache-dir tabpfn==10.3.0 pandas numpy requests python-dotenv &&
-            python /workspace/input/worker.py
+            mkdir -p /tmp/jsp-output &&
+            python -m venv /tmp/jsp-venv &&
+            /tmp/jsp-venv/bin/pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu &&
+            /tmp/jsp-venv/bin/pip install --no-cache-dir tabpfn==10.3.0 pandas numpy requests python-dotenv &&
+            /tmp/jsp-venv/bin/python /workspace/input/worker.py
         env:
           - name: CONTEXT_TRANSITIONS
             value: "32"
